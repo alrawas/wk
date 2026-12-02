@@ -740,7 +740,7 @@ func blockHours(b Block) float64 {
 	if diff < 0 {
 		diff += 24 * 60 // handle crossing midnight
 	}
-	return math.Round(float64(diff)/60*10) / 10 // round to 1 decimal
+	return float64(diff) / 60 // ponytail: round only at display, per-block rounding inflated 15-min slots
 }
 
 // getMonthWeeks returns all ISO week strings that overlap with the given month.
@@ -885,8 +885,8 @@ func cmdLsMonth(monthStr string, filterTags []string) {
 		desc := strings.Join(md.descriptions, "; ")
 
 		hours := math.Round(md.hours*10) / 10
-		weekTotal += hours
-		grandTotal += hours
+		weekTotal += md.hours
+		grandTotal += md.hours
 
 		fmt.Printf("  %-13s%-7s%5.1f  %s\n", dateStr, dayName, hours, desc)
 
@@ -1220,8 +1220,8 @@ func cmdServe(cmd *cobra.Command, args []string) {
 			currentWeek = de.week
 
 			hours := math.Round(de.hours*10) / 10
-			weekTotal += hours
-			grandTotal += hours
+			weekTotal += de.hours
+			grandTotal += de.hours
 
 			descHTML := template.HTML(strings.Join(de.descriptions, "; "))
 			tableRows = append(tableRows, MonthRow{
